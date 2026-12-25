@@ -1,0 +1,65 @@
+name: build-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选择 Xcode
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_15.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app
+          else
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+          ls -la ios/YingJiGuangBo/web | head -n 20
+
+      - name: 归档（不签名，产出未签名 .app）
+        run: |
+          set -euo pipefail
+          cd ios
+          xcodebuild \
+            -project YingJiGuangBo.xcodeproj \
+            -scheme YingJiGuangBo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/YingJiGuangBo.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: 打包成 ipa
+        run: |
+          set -euo pipefail
+          cd ios
+          rm -rf build/Payload && mkdir -p build/Payload
+          cp -R build/YingJiGuangBo.xcarchive/Products/Applications/YingJiGuangBo.app build/Payload/
+          cd build
+          rm -f YingJiGuangBo-unsigned.ipa
+          zip -qry YingJiGuangBo-unsigned.ipa Payload
+          ls -lh YingJiGuangBo-unsigned.ipa
+          shasum -a 256 YingJiGuangBo-unsigned.ipa | tee YingJiGuangBo-unsigned.ipa.sha256
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: yingjiguangbo-v21-unsigned-ipa
+          path: |
+            ios/build/YingJiGuangBo-unsigned.ipa
+            ios/build/YingJiGuangBo-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 90
