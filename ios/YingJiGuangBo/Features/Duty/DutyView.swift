@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct DutyView: View {
     @State private var tab = 0

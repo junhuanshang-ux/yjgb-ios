@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct RealtimeView: View {
     private let types: [(label: String, value: String)] = [

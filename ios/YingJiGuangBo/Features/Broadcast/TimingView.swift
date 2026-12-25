@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct TimingView: View {
     @State private var list: [J] = []

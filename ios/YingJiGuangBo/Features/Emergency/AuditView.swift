@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct AuditView: View {
     @State private var auditState = "0"

@@ -1,4 +1,6 @@
-﻿import Foundation\nimport AVFoundation\nimport SwiftUI
+import Foundation
+import AVFoundation
+import SwiftUI
 
 /// 试听音频播放（先走 ApiClient 带 Cookie 下载 Data，再用 AVAudioPlayer 播放）
 final class AudioController: NSObject, ObservableObject, AVAudioPlayerDelegate {

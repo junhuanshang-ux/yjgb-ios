@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct TerminalView: View {
     let initialAreaCode: String

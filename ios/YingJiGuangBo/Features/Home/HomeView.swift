@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct TownRow: Identifiable {
     let id: String

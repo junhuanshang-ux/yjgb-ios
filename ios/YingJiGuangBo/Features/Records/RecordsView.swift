@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct RecordsView: View {
     @State private var tab = 0 // 0 应急播发 / 1 日常播发
