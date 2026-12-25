@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Generate YingJiGuangBo.xcodeproj without requiring Xcode or third-party tools.
 
 Layout (relative to ios/):
   YingJiGuangBo/App/*.swift, Info.plist
   YingJiGuangBo/Core/*.swift
   YingJiGuangBo/Assets.xcassets            (AppIcon / AccentColor)
-  YingJiGuangBo/web/                       (folder reference -> copied into app bundle as web/)
 
 Run after adding/removing Swift files:
   python3 scripts/generate_xcodeproj.py
@@ -24,7 +23,7 @@ BUNDLE_ID = "com.aba.yingjiguangbo"
 INFO_PLIST = "App/Info.plist"
 MARKETING_VERSION = "2.1"
 BUILD_VERSION = "21"
-DEPLOYMENT_TARGET = "15.0"
+DEPLOYMENT_TARGET = "16.0"
 
 
 def uid(key: str) -> str:
@@ -37,7 +36,7 @@ def relative_files() -> list[Path]:
         if not path.is_file():
             continue
         rel = path.relative_to(SOURCE_ROOT)
-        if rel.parts[0] in {"Assets.xcassets", "web"}:
+        if rel.parts[0] in {"Assets.xcassets"}:
             continue
         if path.suffix in {".swift"} or rel == Path(INFO_PLIST):
             files.append(rel)
@@ -102,7 +101,6 @@ TARGET_DEBUG = uid("config:target:debug")
 TARGET_RELEASE = uid("config:target:release")
 
 ASSETS = Path("Assets.xcassets")
-WEB = Path("web")
 
 
 def main() -> None:
@@ -117,8 +115,6 @@ def main() -> None:
         raise SystemExit(f"missing {SOURCE_ROOT / INFO_PLIST}")
     if not (SOURCE_ROOT / ASSETS).is_dir():
         raise SystemExit(f"missing {SOURCE_ROOT / ASSETS}")
-    if not (SOURCE_ROOT / WEB / "index.html").is_file():
-        raise SystemExit(f"missing {SOURCE_ROOT / WEB / 'index.html'} (copy web/dist here)")
 
     all_groups = [Path(".")]
     for path in files:
@@ -139,7 +135,6 @@ def main() -> None:
         )
         if relative_dir == Path("."):
             result.append(file_id(ASSETS))
-            result.append(file_id(WEB))
         return result
 
     lines: list[str] = []
@@ -163,10 +158,6 @@ def main() -> None:
         f"\t\t{build_id(ASSETS)} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; "
         f"fileRef = {file_id(ASSETS)} /* Assets.xcassets */; }};"
     )
-    lines.append(
-        f"\t\t{build_id(WEB)} /* web in Resources */ = {{isa = PBXBuildFile; "
-        f"fileRef = {file_id(WEB)} /* web */; }};"
-    )
     lines.append("/* End PBXBuildFile section */")
 
     # PBXFileReference
@@ -180,10 +171,6 @@ def main() -> None:
     lines.append(
         f"\t\t{file_id(ASSETS)} /* Assets.xcassets */ = {{isa = PBXFileReference; "
         f"lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = \"<group>\"; }};"
-    )
-    lines.append(
-        f"\t\t{file_id(WEB)} /* web */ = {{isa = PBXFileReference; "
-        f"lastKnownFileType = folder; path = web; sourceTree = \"<group>\"; }};"
     )
     lines.append(
         f"\t\t{PRODUCT_REF} /* {TARGET_NAME}.app */ = {{isa = PBXFileReference; "
@@ -321,7 +308,6 @@ def main() -> None:
         f"\t\t\tbuildActionMask = 2147483647;\n"
         f"\t\t\tfiles = (\n"
         f"\t\t\t\t{build_id(ASSETS)} /* Assets.xcassets in Resources */,\n"
-        f"\t\t\t\t{build_id(WEB)} /* web in Resources */,\n"
         f"\t\t\t);\n"
         f"\t\t\trunOnlyForDeploymentPostprocessing = 0;\n"
         f"\t\t}};"

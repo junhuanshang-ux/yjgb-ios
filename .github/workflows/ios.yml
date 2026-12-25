@@ -1,4 +1,4 @@
-name: build-ipa
+﻿name: build-ipa
 
 on:
   workflow_dispatch:
@@ -21,8 +21,6 @@ jobs:
             sudo xcode-select -s /Applications/Xcode.app
           fi
           xcodebuild -version
-          ls -la ios/YingJiGuangBo/web | head -n 20
-
       - name: 归档（不签名，产出未签名 .app）
         run: |
           set -euo pipefail
