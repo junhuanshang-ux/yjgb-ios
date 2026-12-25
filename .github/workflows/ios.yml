@@ -1,4 +1,4 @@
-﻿name: build-ipa
+name: build-ipa
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +21,7 @@ jobs:
             sudo xcode-select -s /Applications/Xcode.app
           fi
           xcodebuild -version
+
       - name: 归档（不签名，产出未签名 .app）
         run: |
           set -euo pipefail
